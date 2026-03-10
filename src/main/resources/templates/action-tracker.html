@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Action Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-sky-100 min-h-screen">
+
+<!--==================== HEADER ====================-->
+<header class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+        <nav class="flex items-center space-x-8">
+
+            <a href="/upload"
+               class="text-lg font-semibold text-indigo-700 hover:text-indigo-900 border-b-2 border-indigo-700 pb-1">
+                Data Process
+            </a>
+
+            <a th:href="@{/expenses}"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                My Expenses
+            </a>
+
+            <a th:href="@{/audit}"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Office Audit
+            </a>
+
+            <a href="/items"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Items
+            </a>
+
+            <a href="/tracker"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Tracker
+            </a>
+
+            <a href="/revenue-performance"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Revenue
+            </a>
+			
+			   <!-- ⭐ NEW TAB ADDED HERE ⭐ -->
+            <a href="/action-tracker"
+			   class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+			   Action Tracker
+			</a>
+
+        </nav>
+
+        <div th:replace="~{fragments/header :: header}"></div>
+
+    </div>
+</header>
+
+
+<!--==================== MAIN CONTAINER ====================-->
+<div class="max-w-6xl mx-auto mt-10 p-6 bg-white rounded-xl shadow-lg">
+
+    <!-- Top Section -->
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-indigo-700">Action Tracker</h1>
+
+        <div class="flex items-center gap-3">
+            <input id="searchBox" type="text" placeholder="Search task or assignee..."
+                   class="border p-2 rounded" />
+
+            <select id="statusFilter" class="border p-2 rounded">
+                <option value="ALL">All Status</option>
+                <option value="STARTED">STARTED</option>
+                <option value="WIP">WIP</option>
+                <option value="COMPLETE">COMPLETE</option>
+            </select>
+
+            <button onclick="openAddModal()"
+                    class="bg-indigo-600 text-white px-4 py-2 rounded shadow hover:bg-indigo-700">
+                ➕ Add Task
+            </button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto border rounded-lg shadow">
+        <table class="min-w-full bg-white">
+            <thead class="bg-gray-100">
+            <tr>
+                <th class="px-4 py-3 text-left">Task</th>
+                <th class="px-4 py-3 text-left">Assign To</th>
+                <th class="px-4 py-3 text-left">Target Date</th>
+                <th class="px-4 py-3 text-left">Actual Date</th>
+                <th class="px-4 py-3 text-left">Status</th>
+                <th class="px-4 py-3 text-left">Description</th>
+                <th class="px-4 py-3 text-left">Remarks</th>
+                <th class="px-4 py-3 text-center">Actions</th>
+            </tr>
+            </thead>
+            <tbody id="taskTableBody" class="divide-y"></tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-4 flex justify-end items-center gap-3">
+        <button id="prevBtn" class="px-3 py-1 border rounded">Prev</button>
+        <span id="pageInfo">1</span>
+        <button id="nextBtn" class="px-3 py-1 border rounded">Next</button>
+    </div>
+</div>
+
+
+
+
+<!--==================== ADD / EDIT MODAL ====================-->
+<div id="taskModal" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center hidden z-50">
+    <div class="bg-white rounded-lg w-2/3 p-6 shadow-lg">
+        <h2 id="modalTitle" class="text-xl font-semibold mb-4">Add Task</h2>
+
+        <form id="taskForm" class="grid grid-cols-2 gap-4">
+
+            <input type="hidden" id="taskId">
+
+            <input id="taskName" placeholder="Task Name"
+                   class="border p-2 rounded" required>
+
+            <input id="assignTo" placeholder="Assign To"
+                   class="border p-2 rounded" required>
+
+            <label class="block">
+                <span class="text-sm">Target Date</span>
+                <input id="targetDate" type="date"
+                       class="border p-2 rounded w-full" required>
+            </label>
+
+            <label class="block">
+                <span class="text-sm">Actual Complete</span>
+                <input id="actualCompleteDate" type="date"
+                       class="border p-2 rounded w-full">
+            </label>
+
+            <label class="block col-span-2">
+                <span class="text-sm text-gray-600">Task Description</span>
+                <textarea id="description"
+                          class="border p-2 rounded w-full h-24"
+                          placeholder="Enter task details..."></textarea>
+            </label>
+
+            <label class="block col-span-2">
+                <span class="text-sm text-gray-600">Remarks</span>
+                <textarea id="remarks"
+                          class="border p-2 rounded w-full h-24"
+                          placeholder="Add remarks..."></textarea>
+            </label>
+
+		 <label class="block col-span-2">
+			<span class="text-sm">Status</span>
+			<select id="status" class="border p-2 rounded w-full">
+				<option value="STARTED">STARTED</option>
+				<option value="WIP">WIP</option>
+				<option value="COMPLETE">COMPLETE</option>
+			</select>
+		</label>
+
+
+            <div class="col-span-2 flex justify-end gap-3 mt-3">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded">Cancel</button>
+                <button type="button" onclick="submitTask()" class="bg-green-600 text-white px-4 py-2 rounded">
+                    Save
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+<!--==================== JAVASCRIPT ====================-->
+<script>
+
+let allTasks = [];
+let currentPage = 1;
+const pageSize = 5;
+
+// Escape HTML
+function escapeHtml(text) {
+    if (!text) return "";
+    return text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Load all tasks
+async function loadTasks() {
+    const res = await fetch("/api/tasks");
+    allTasks = await res.json();
+    renderTable();
+}
+
+function renderTable() {
+    const start = (currentPage - 1) * pageSize;
+    const rows = allTasks.slice(start, start + pageSize);
+    const body = document.getElementById("taskTableBody");
+    body.innerHTML = "";
+
+    rows.forEach(t => {
+        body.innerHTML += `
+            <tr>
+                <td class="px-4 py-3">${escapeHtml(t.taskName)}</td>
+                <td class="px-4 py-3">${escapeHtml(t.assignTo)}</td>
+                <td class="px-4 py-3">${t.targetDate || ""}</td>
+                <td class="px-4 py-3">${t.actualCompleteDate || ""}</td>
+
+                <td class="px-4 py-3">
+					<span class="px-2 py-1 rounded text-white ${
+						(t.status || 'STARTED') === 'COMPLETE' ? 'bg-green-600' :
+						(t.status || 'STARTED') === 'WIP' ? 'bg-yellow-500' : 'bg-gray-500'
+					}">${t.status || 'STARTED'}</span>
+				</td>
+
+
+                <td class="px-4 py-3">${escapeHtml(t.description)}</td>
+                <td class="px-4 py-3">${escapeHtml(t.remarks)}</td>
+
+                <td class="px-4 py-3 text-center">
+                    <button onclick="openEditModal(${t.id})"
+                            class="bg-blue-600 text-white px-3 py-1 rounded">Edit</button>
+
+                    <button onclick="deleteTask(${t.id})"
+                            class="bg-red-600 text-white px-3 py-1 rounded">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("pageInfo").innerText =
+        `${currentPage} / ${Math.ceil(allTasks.length / pageSize)}`;
+}
+
+// Modal open
+function openAddModal() {
+    document.getElementById("modalTitle").innerText = "Add Task";
+    document.getElementById("taskForm").reset();
+    document.getElementById("taskId").value = "";
+	document.getElementById("status").value = "STARTED";
+    document.getElementById("taskModal").classList.remove("hidden");
+}
+
+async function openEditModal(id) {
+    const res = await fetch(`/api/tasks/${id}`);
+    const t = await res.json();
+
+    document.getElementById("modalTitle").innerText = "Edit Task";
+    document.getElementById("taskId").value = t.id;
+    taskName.value = t.taskName;
+    assignTo.value = t.assignTo;
+    targetDate.value = t.targetDate || "";
+    actualCompleteDate.value = t.actualCompleteDate || "";
+    description.value = t.description || "";
+    remarks.value = t.remarks || "";
+   // status.value = t.status;
+     document.getElementById("status").value = t.status || "STARTED";
+    document.getElementById("taskModal").classList.remove("hidden");
+}
+
+function closeModal() {
+    document.getElementById("taskModal").classList.add("hidden");
+}
+
+// Save Task
+async function submitTask() {
+const payload = {
+    id: document.getElementById("taskId").value || null,
+    taskName: document.getElementById("taskName").value,
+    assignTo: document.getElementById("assignTo").value,
+    targetDate: document.getElementById("targetDate").value || null,
+    actualCompleteDate: document.getElementById("actualCompleteDate").value || null,
+    description: document.getElementById("description").value,
+    remarks: document.getElementById("remarks").value,
+    status: document.getElementById("status").value   // ⭐ FIXED ⭐
+};
+
+
+    await fetch("/api/tasks", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+    });
+
+    closeModal();
+    loadTasks();
+}
+
+// Delete Task
+async function deleteTask(id) {
+    if (!confirm("Delete this task?")) return;
+
+    await fetch(`/api/tasks/${id}`, { method: "DELETE" });
+    loadTasks();
+}
+
+
+// Search + Filter
+searchBox.addEventListener("input", async () => {
+    const q = searchBox.value.trim();
+    if (q === "") return loadTasks();
+
+    const res = await fetch(`/api/tasks/search?q=${q}`);
+    allTasks = await res.json();
+    renderTable();
+});
+
+statusFilter.addEventListener("change", async () => {
+    const status = statusFilter.value;
+    const res = await fetch(`/api/tasks/filter?status=${status}`);
+    allTasks = await res.json();
+    currentPage = 1;
+    renderTable();
+});
+
+
+// Pagination
+prevBtn.onclick = () => {
+    if (currentPage > 1) {
+        currentPage--;
+        renderTable();
+    }
+};
+
+nextBtn.onclick = () => {
+    if (currentPage < Math.ceil(allTasks.length / pageSize)) {
+        currentPage++;
+        renderTable();
+    }
+};
+
+
+// INITIAL LOAD
+loadTasks();
+
+</script>
+
+</body>
+</html>

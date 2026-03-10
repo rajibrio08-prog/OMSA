@@ -1,0 +1,136 @@
+<div id="chat-app" style="display:flex; gap:12px;">
+  <!-- Left: online users list -->
+  <div style="width:220px; border-right:1px solid #eee; padding:8px;">
+      <h3>Online</h3>
+      <ul id="onlineList"></ul>
+  </div>
+
+  <!-- Right: chat area -->
+  <div style="flex:1; display:flex; flex-direction:column;">
+      <div id="chatHeader" style="padding:8px; border-bottom:1px solid #eee;">
+          <strong id="chatWithTitle">Select a user</strong>
+      </div>
+
+      <div id="messages" style="flex:1; overflow:auto; padding:8px;"></div>
+
+      <div style="display:flex; padding:8px; gap:8px;">
+          <input id="inputMessage" style="flex:1;" placeholder="Type message..." />
+          <button onclick="sendMessage()">Send</button>
+      </div>
+  </div>
+</div>
+
+<script>
+  var username = /*[[${#httpServletRequest.remoteUser}]]*/ '<?=username?>'; // Thymeleaf: replace with logged in username
+  var stompClient = null;
+  var selectedUser = null;
+
+  function connect() {
+    var socket = new SockJS('/ws');
+    stompClient = Stomp.over(socket);
+    stompClient.connect({}, function(frame) {
+        console.log('connected: ' + frame);
+
+        // subscribe to own queue for private messages
+        stompClient.subscribe('/user/queue/messages', function(msg) {
+            var payload = JSON.parse(msg.body);
+            showMessage(payload);
+            // show notification badge if chat with that user not open
+            if (payload.sender !== selectedUser) {
+                addNotification(payload.sender);
+            }
+        });
+
+        // subscribe to online user updates
+        stompClient.subscribe('/topic/online', function(msg) {
+            var users = JSON.parse(msg.body);
+            renderOnline(users);
+        });
+
+        // optionally subscribe to general topic
+        stompClient.subscribe('/topic/messages', function(msg) {
+            var payload = JSON.parse(msg.body);
+            // group message handling
+        });
+
+        // request initial online list? The PresenceEventListener should have broadcast
+    });
+  }
+
+  function renderOnline(users) {
+    var ul = document.getElementById('onlineList');
+    ul.innerHTML = '';
+    users.forEach(function(u) {
+      if (u === username) return; // skip yourself
+      var li = document.createElement('li');
+      li.innerHTML = `<span class="dot" id="dot-${u}" style="height:10px;width:10px;border-radius:50%;display:inline-block;background:green;margin-right:6px;"></span>
+                      <a href="javascript:openChat('${u}')">${u}</a>
+                      <span id="badge-${u}" style="background:red;color:#fff;padding:2px 6px;border-radius:10px;display:none;margin-left:6px;">1</span>`;
+      ul.appendChild(li);
+    });
+  }
+
+  function openChat(user) {
+    selectedUser = user;
+    document.getElementById('chatWithTitle').innerText = 'Chat with ' + user;
+    // clear notifications for user
+    document.getElementById('badge-' + user).style.display = 'none';
+    // fetch history - we will request via websocket
+    var dto = { sender: username, receiver: user };
+    stompClient.send('/app/chat.history', {}, JSON.stringify(dto));
+    // subscribe for history response on /user/queue/history (we set @SendToUser)
+    stompClient.subscribe('/user/queue/history', function(msg) {
+        var arr = JSON.parse(msg.body);
+        var container = document.getElementById('messages');
+        container.innerHTML = '';
+        arr.forEach(function(m) {
+            appendMessageToUI(m);
+        });
+        container.scrollTop = container.scrollHeight;
+    });
+  }
+
+  function sendMessage() {
+    var input = document.getElementById('inputMessage');
+    if (!selectedUser) { alert('Select a user'); return; }
+    var dto = {
+      sender: username,
+      receiver: selectedUser,
+      content: input.value,
+      type: 'CHAT'
+    };
+    stompClient.send('/app/chat.send', {}, JSON.stringify(dto));
+    input.value = '';
+  }
+
+  function showMessage(payload) {
+    appendMessageToUI(payload);
+  }
+
+  function appendMessageToUI(m) {
+    var container = document.getElementById('messages');
+    var div = document.createElement('div');
+    div.style.padding = '6px';
+    div.style.margin = '6px 0';
+    div.style.maxWidth = '60%';
+    if (m.sender === username) {
+      div.style.marginLeft = 'auto';
+      div.style.background = '#DCF8C6';
+    } else {
+      div.style.background = '#FFF';
+    }
+    div.innerHTML = `<strong>${m.sender}</strong><div>${m.content}</div><small>${new Date().toLocaleTimeString()}</small>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function addNotification(user) {
+    var badge = document.getElementById('badge-' + user);
+    if (!badge) return;
+    badge.style.display = 'inline-block';
+  }
+
+  window.onload = function() {
+    connect();
+  }
+</script>

@@ -1,0 +1,63 @@
+/* src/main/resources/static/css/style.css */
+
+/* ----------------------------------
+ * 1. ব্র্যান্ডিং এরিয়া স্টাইল (বাম কোণে) 
+ * ---------------------------------- */
+.brand-styling {
+    display: flex;
+    align-items: center;
+    padding-right: 20px;
+}
+
+.nav-brand-text {
+    /* টেক্সটটি বোল্ড করা হচ্ছে */
+    font-weight: 700;
+    /* ফন্টের আকার বাড়ানো হলো */
+    font-size: 18px;
+    /* আকর্ষণীয় রঙ (রয়াল ব্লু) */
+    color: #4169E1; 
+    margin: 0;
+    padding: 15px 0; /* Bootstrap এর ডিফল্ট প্যাডিং নিশ্চিত করতে */
+    line-height: 20px;
+}
+
+
+/* ----------------------------------
+ * 2. ট্যাব লিংক স্টাইল (HSN & My Expenses)
+ * ---------------------------------- */
+
+.navbar-left-links > li > a {
+    /* ফন্টের রঙ (যেমন ডিপ পার্পল) */
+    color: #5D3FD3; 
+    /* লিংকগুলি বোল্ড করা হচ্ছে */
+    font-weight: 600;
+    font-size: 15px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.navbar-left-links > li > a:hover {
+    /* হোভার করার সময় পটভূমি রঙ */
+    background-color: #F0F8FF; 
+    /* হোভার করার সময় ফন্টের রঙ */
+    color: #007bff;
+}
+
+/* HSN ট্যাবের জন্য নির্দিষ্ট রঙ (ঐচ্ছিক) */
+.nav-link-hsn {
+    color: #008080 !important; /* Teal/Turquoise */
+}
+
+/* My Expenses ট্যাবের জন্য নির্দিষ্ট রঙ (ঐচ্ছিক) */
+.nav-link-expense {
+    color: #FF69B4 !important; /* Hot Pink */
+}
+
+
+/* ----------------------------------
+ * 3. পেজের ব্যাকগ্রাউন্ড পরিবর্তন (যদি আপনি "Sexy" লুক চান)
+ * ---------------------------------- */
+/* এটি পেজের ব্যাকগ্রাউন্ডে একটি মৃদু গ্রেডিয়েন্ট যোগ করবে */
+body {
+    background: linear-gradient(135deg, #e0f7fa 0%, #fce4ec 100%);
+    min-height: 100vh;
+}

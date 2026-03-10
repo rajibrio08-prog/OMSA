@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .table-container {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] { -moz-appearance: textfield; }
+    </style>
+</head>
+
+<body class="bg-sky-100 min-h-screen">
+
+<header class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+        <!-- LEFT MENU -->
+        <nav class="flex items-center space-x-8">
+
+            <a href="/upload"
+               class="text-lg font-semibold text-indigo-700 hover:text-indigo-900 border-b-2 border-indigo-700 pb-1">
+                Data Process
+            </a>
+
+            <a th:href="@{/expenses}"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                My Expenses
+            </a>
+
+            <a th:href="@{/audit}"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Office Audit
+            </a>
+
+            <a href="/items"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Items
+            </a>
+
+            <a href="/tracker"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Tracker
+            </a>
+			 <a href="/tracker/history"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+               Tracker History
+            </a>
+
+            <a href="/revenue-performance"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Revenue
+            </a>
+			
+			<a href="/action-tracker"
+			   class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+				Action Tracker
+			</a>
+
+
+        </nav>
+
+        <!-- RIGHT USER INFO COMING FROM FRAGMENT -->
+        <div th:replace="~{fragments/header :: header}"></div>
+
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
+
+    <!-- Alerts -->
+    <div th:if="${success}" class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg">
+        <p class="font-bold">Success</p>
+        <p th:text="${success}"></p>
+    </div>
+
+    <div th:if="${error}" class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg">
+        <p class="font-bold">Error</p>
+        <p th:text="${error}"></p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Add New Item Form -->
+        <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-xl border border-gray-200 h-fit">
+            <h2 class="text-2xl font-semibold text-indigo-700 mb-4 border-b pb-2">Add New Item to Track</h2>
+
+            <form th:action="@{/tracker/add}" method="post" class="space-y-4">
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Item Name</label>
+                    <input type="text" name="itemName" required
+                           class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Item Owner</label>
+                    <input type="text" name="itemOwner" required
+                           class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500">
+                </div>
+
+                <!-- ✅ NEW FIELD ADDED (GREEN AREA) -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Item Value (₹)</label>
+                    <input type="number" name="itemValue" step="0.01" min="0" required
+                           class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500"
+                           placeholder="e.g., 1500.00">
+                </div>
+                <!-- END NEW FIELD -->
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Order Place Date</label>
+                    <input type="date" name="orderPlaceDate" required
+                           class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Original Target Date</label>
+                    <input type="date" name="originalTargetDate" required
+                           class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500">
+                </div>
+
+                <button type="submit"
+                        class="w-full py-3 px-4 rounded-xl shadow-md text-white bg-indigo-600 hover:bg-indigo-700 font-bold">
+                    Start Tracking Item
+                </button>
+            </form>
+        </div>
+
+        <!-- Tracked Items -->
+        <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-xl border border-gray-200">
+            <h2 class="text-2xl font-semibold text-indigo-700 mb-4 border-b pb-2">Currently Tracked Items 
+                (<span th:text="${trackedItems.size()}">0</span>)
+            </h2>
+
+            <div class="table-container shadow-md">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50 sticky top-0">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Owner</th>
+
+                            <!-- ✅ NEW COLUMN ADDED (YELLOW AREA) -->
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Item Value (₹)
+                            </th>
+                            <!-- END NEW COLUMN -->
+
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order Place Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Original Target Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Current Target Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Days Delayed</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actual Delivery Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Update</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Delete</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Workflow</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr th:each="item : ${trackedItems}" class="hover:bg-gray-50">
+                            <td class="px-6 py-4 text-sm" th:text="${item.id}"></td>
+                            <td class="px-6 py-4 text-sm" th:text="${item.itemName}"></td>
+                            <td class="px-6 py-4 text-sm" th:text="${item.itemOwner}"></td>
+
+                            <!-- ✅ NEW VALUE CELL ADDED -->
+                            <td class="px-6 py-4 text-sm"
+                                th:text="${#numbers.formatDecimal(item.itemValue, 0, 'COMMA', 2, 'POINT')}">
+                            </td>
+                            <!-- END NEW VALUE CELL -->
+
+                            <td class="px-6 py-4 text-sm" th:text="${item.orderPlaceDate != null ? item.orderPlaceDate : 'N/A'}"></td>
+                            <td class="px-6 py-4 text-sm" th:text="${item.originalTargetDate != null ? item.originalTargetDate : 'N/A'}"></td>
+                            <td class="px-6 py-4 text-sm font-semibold"
+                                th:text="${item.currentTargetDate != null ? item.currentTargetDate : 'N/A'}"></td>
+
+                            <td class="px-6 py-4 text-sm font-bold"
+                                th:text="${item.daysDelayed}"
+                                th:classappend="${item.daysColor}">
+                            </td>
+
+                            <td class="px-6 py-4 text-sm">
+                                <form th:action="@{/tracker/update-status}" method="post" class="flex items-center space-x-2">
+                                    <input type="hidden" name="id" th:value="${item.id}">
+                                    <select name="status"
+                                            class="px-2 py-1 border border-gray-300 rounded-lg text-xs"
+                                            th:value="${item.status}">
+                                        <option value="Pending" th:selected="${item.status == 'Pending'}">Pending</option>
+                                        <option value="Delivered" th:selected="${item.status == 'Delivered'}">Delivered</option>
+                                    </select>
+                                    <button type="submit"
+                                            class="text-xs bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-lg shadow">
+                                        Save
+                                    </button>
+                                </form>
+                            </td>
+
+                            <td class="px-6 py-4 text-sm font-bold"
+                                th:text="${item.actualDeliveryDate != null ? item.actualDeliveryDate : 'N/A'}"></td>
+
+                            <td class="px-6 py-4 text-sm">
+                                <form th:action="@{/tracker/update-target}" method="post" class="flex items-center space-x-2">
+                                    <input type="hidden" name="id" th:value="${item.id}">
+                                    <input type="date" name="newTargetDate" required
+                                           class="w-32 px-2 py-1 border border-gray-300 rounded-lg text-xs"> 
+                                    <button type="submit"
+                                            class="text-xs bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-lg shadow">
+                                        Update
+                                    </button>
+                                </form>
+                            </td>
+
+                            <td class="px-6 py-4 text-sm">
+                                <form th:action="@{/tracker/delete}" method="post" onsubmit="return confirm('Are you sure to delete this tracker item?');">
+                                    <input type="hidden" name="id" th:value="${item.id}">
+                                    <button type="submit"
+                                            class="text-xs bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg shadow">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+
+                            <!-- Workflow Links -->
+                            <td class="px-6 py-4 text-sm flex flex-col space-y-1">
+
+                                <a th:href="@{/workflow/stage(item_id=${item.id})}"
+                                   class="text-indigo-600 hover:underline font-semibold">
+                                    Workflow Stage
+                                </a>
+
+                                <a th:href="@{/workflow/history(item_id=${item.id})}"
+                                   class="text-indigo-600 hover:underline font-semibold">
+                                    Workflow History
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${trackedItems.isEmpty()}">
+                            <td colspan="12" class="px-6 py-4 text-center text-sm text-gray-500">
+                                No items being tracked yet.
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

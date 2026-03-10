@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Workflow History</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-sky-100 p-6">
+<header class="bg-white shadow-md p-4">
+    <a href="/tracker" class="text-indigo-600">Back to Tracker</a>
+	<div th:replace="~{fragments/header :: header}"></div>
+</header>
+
+<div class="max-w-4xl mx-auto bg-white rounded p-6 mt-6">
+    <h2 class="text-2xl font-bold mb-4">Workflow History for <span th:text="${workflow.itemName}"></span></h2>
+
+    <div th:if="${histories.isEmpty()}" class="text-gray-600">No history entries yet.</div>
+
+    <div th:each="h : ${histories}" class="border rounded p-3 mb-3">
+        <p><b>Stage:</b> <span th:text="${h.stageName}"></span></p>
+        <p><b>Date:</b> <span th:text="${h.stageDate}"></span></p>
+        <p><b>Completed at:</b> <span th:text="${h.completedAt}"></span></p>
+        <p><b>Remarks:</b> <span th:text="${h.remarks}"></span></p>
+    </div>
+</div>
+</body>
+</html>

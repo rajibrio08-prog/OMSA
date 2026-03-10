@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Workflow Stages</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-sky-100 p-6">
+
+<header class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <a href="/tracker" class="text-lg font-medium text-indigo-600 hover:text-indigo-900 transition duration-150">Back to Item Tracker</a>
+        </div>
+        <div th:replace="~{fragments/header :: header}"></div>
+    </div>
+</header>
+
+<div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg p-6 mt-6">
+    <h2 class="text-2xl font-bold text-indigo-700 mb-4 border-b pb-2">Workflow for: <span th:text="${workflow.itemName}">Item</span></h2>
+    <p><b>Client:</b> <span th:text="${workflow.clientName}">Client</span></p>
+    <p><b>Current Stage:</b> <span th:text="${workflow.currentStage}">1</span></p>
+
+    <div th:if="${error}" class="bg-red-100 text-red-700 mt-4 p-3 rounded">
+        <p th:text="${error}"></p>
+    </div>
+
+    <div class="mt-6">
+        <div th:each="s : ${stages}" class="mb-4 border rounded p-4">
+            <div class="flex justify-between items-center mb-2">
+                <div>
+                    <h3 class="font-bold" th:text="${s.stageNumber + '. ' + s.stageName}">Stage Name</h3>
+                    <p class="text-sm text-gray-600">Status: <span th:text="${s.status}">NOT_STARTED</span></p>
+                </div>
+                <div>
+                  <span class="font-semibold"
+      th:text="${s.completed ? 'Completed' :
+                (s.status == 'DELIVERED' ? 'Delivered' :
+                (s.status == 'IN_PROGRESS' ? 'In Progress' :
+                (s.status == 'STARTED' ? 'Started' : 'Pending')))}"
+      th:classappend="${
+                s.completed ? 'text-green-600' :
+                (s.status == 'DELIVERED' ? 'text-green-700' :
+                (s.status == 'IN_PROGRESS' ? 'text-blue-600' :
+                (s.status == 'STARTED' ? 'text-pink-600' : 'text-yellow-600')))}">
+</span>
+
+                </div>
+            </div>
+
+            <form th:action="@{/workflow/stage/update}" method="post" class="grid grid-cols-3 gap-3 items-end">
+                <input type="hidden" name="stageId" th:value="${s.id}"/>
+                <input type="hidden" name="item_id" th:value="${workflow.itemId}"/>
+
+                <div>
+                    <label class="block text-sm font-medium">Target / Stage Date</label>
+                    <input type="date" name="stageDate" th:value="${s.stageDate}" class="w-full border p-2 rounded">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium">Status</label>
+                    <select name="status" class="w-full border p-2 rounded">
+                        <option th:value="NOT_STARTED" th:selected="${s.status=='NOT_STARTED'}">Not Started</option>
+                        <option th:value="STARTED" th:selected="${s.status=='STARTED'}">Started</option>
+                        <option th:value="IN_PROGRESS" th:selected="${s.status=='IN_PROGRESS'}">In Progress</option>
+                        <option th:value="DELIVERED" th:selected="${s.status=='DELIVERED'}">Delivered</option>
+                    </select>
+                </div>
+
+                <!-- Vendor / Transporter inputs (NEW) -->
+                <div th:if="${s.stageNumber == 1}">
+                    <label class="block text-sm font-medium">Vendor Name</label>
+                    <input type="text" name="vendorName" th:value="${s.vendorName}" required class="w-full border p-2 rounded">
+                </div>
+
+                <div th:if="${s.stageNumber == 3}">
+                    <label class="block text-sm font-medium">Transporter Name</label>
+                    <input type="text" name="transporterName" th:value="${s.transporterName}" required class="w-full border p-2 rounded">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium">Remarks</label>
+                    <input type="text" name="remarks" th:value="${s.remarks}" class="w-full border p-2 rounded">
+                </div>
+
+                <!-- CSRF token safe usage -->
+                <div th:if="${_csrf != null}" class="col-span-3 mt-2">
+                    <input type="hidden" name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                </div>
+
+                <div class="col-span-3 flex space-x-2 mt-3">
+                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Save</button>
+
+                    <form th:action="@{/workflow/stage/done}" method="post" th:object="${s}">
+                        <input type="hidden" name="stageId" th:value="${s.id}"/>
+                        <input type="hidden" name="workflowId" th:value="${workflow.id}"/>
+                        <!-- pass vendor/transporter in done action as hidden values when applicable -->
+                        <input type="hidden" name="vendorName" th:value="${s.vendorName}" th:if="${s.stageNumber == 1}" />
+                        <input type="hidden" name="transporterName" th:value="${s.transporterName}" th:if="${s.stageNumber == 3}" />
+                        <input type="hidden" name="${_csrf != null ? _csrf.parameterName : ''}" th:value="${_csrf != null ? _csrf.token : ''}" th:if="${_csrf != null}"/>
+                        <input type="text" name="remarks" placeholder="Done remarks" class="border rounded p-1">
+                        <button type="submit" class="bg-green-500 text-white px-3 py-1 rounded" th:if="${!s.completed}">Mark Done</button>
+                    </form>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mt-8">
+        <a th:href="@{/workflow/history(item_id=${workflow.itemId})}" class="text-indigo-600 font-semibold hover:underline">View Workflow History</a>
+    </div>
+</div>
+
+</body>
+</html>

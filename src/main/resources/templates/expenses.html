@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>My Expenses</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] { -moz-appearance: textfield; }
+
+        .table-container {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="bg-sky-100 min-h-screen">
+
+<header class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+        <!-- LEFT MENU -->
+        <nav class="flex items-center space-x-8">
+
+            <a href="/upload"
+               class="text-lg font-semibold text-indigo-700 hover:text-indigo-900 border-b-2 border-indigo-700 pb-1">
+                Data Process
+            </a>
+
+            <a th:href="@{/expenses}"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                My Expenses
+            </a>
+
+            <a th:href="@{/audit}"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Office Audit
+            </a>
+
+            <a href="/items"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Items
+            </a>
+
+            <a href="/tracker"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Tracker
+            </a>
+
+            <a href="/revenue-performance"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Revenue
+            </a>
+			
+			<a href="/action-tracker"
+			   class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+				Action Tracker
+			</a>
+
+
+        </nav>
+
+        <!-- RIGHT USER INFO COMING FROM FRAGMENT -->
+        <div th:replace="~{fragments/header :: header}"></div>
+
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Daily & Monthly Expenses</h1>
+
+    <div th:if="${success}" id="success-alert" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-6">
+        <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" id="error-alert" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-6">
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- ADD EXPENSE FORM -->
+    <div class="bg-white p-6 rounded-xl shadow-xl border border-indigo-100 mb-8">
+        <h2 class="text-2xl font-semibold text-indigo-700 mb-4">Add New Expense</h2>
+
+        <form th:action="@{/expenses/add}" method="post" class="grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
+
+            <div>
+                <label for="expenseDate" class="block text-sm font-medium text-gray-700">Date</label>
+                <input type="date" id="expenseDate" name="expenseDate" required
+                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <div>
+                <label for="amount" class="block text-sm font-medium text-gray-700">Amount (₹)</label>
+                <input type="number" step="0.01" id="amount" name="amount" required
+                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Expense Name</label>
+                <input type="text" name="name" required
+                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Paid From Account</label>
+                <select name="bankAccountId" required
+                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="">Select Account</option>
+                    <option th:each="acc : ${accountBalances}"
+                            th:value="${acc.id}"
+                            th:text="${acc.accountName + ' (Balance: ₹' + acc.currentBalance + ')'}"></option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Expense Category</label>
+                <select name="accountId" required
+                        class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="">Select Category</option>
+                    <option th:each="cat : ${expenseCategories}"
+                            th:value="${cat.id}"
+                            th:text="${cat.name}"></option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Remark</label>
+                <input type="text" name="remark"
+                       class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <div class="md:col-span-6">
+                <button class="w-full py-2 px-4 bg-indigo-600 text-white rounded-md shadow-sm hover:bg-indigo-700">
+                    Add Expense
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- FILTER SECTION -->
+    <div class="flex flex-col md:flex-row justify-between mb-6 gap-4">
+
+    <!-- FILTER FORM -->
+    <div class="bg-white p-4 rounded-xl shadow border border-gray-200 w-full md:w-1/3">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">Filter Expenses</h3>
+
+        <form th:action="@{/expenses}" method="get" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+            <div>
+                <label class="block text-xs text-gray-600 font-medium">Start Date</label>
+                <input type="date" name="startDate" th:value="${startDate}"
+                       class="mt-1 block w-full border border-gray-300 rounded-md text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <div>
+                <label class="block text-xs text-gray-600 font-medium">End Date</label>
+                <input type="date" name="endDate" th:value="${endDate}"
+                       class="mt-1 block w-full border border-gray-300 rounded-md text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+
+            <div>
+                <label class="block text-xs text-gray-600 font-medium">Category</label>
+                <select name="categoryId"
+                        class="mt-1 block w-full border border-gray-300 rounded-md text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="">All</option>
+                    <option th:each="cat : ${expenseCategories}"
+                            th:value="${cat.id}"
+                            th:selected="${selectedCategory == cat.id}"
+                            th:text="${cat.name}"></option>
+                </select>
+            </div>
+
+            <div class="col-span-1 sm:col-span-3">
+                <button class="mt-2 w-full bg-gray-600 text-white py-2 rounded-md text-sm hover:bg-gray-700">
+                    View
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TOTAL EXPENSE CARD + DOWNLOAD -->
+    <div class="bg-indigo-100 p-4 rounded-xl shadow border border-indigo-200 flex-grow flex flex-col justify-between">
+        <div>
+            <h2 class="text-2xl font-bold text-indigo-800 mb-2">
+                Total Expense:
+                <span th:text="'₹' + ${#numbers.formatDecimal(totalExpense, 0, 'COMMA', 2, 'POINT')}"></span>
+            </h2>
+            <p class="text-sm text-indigo-600">
+                Showing:
+                <span th:text="${#temporals.format(startDate, 'dd MMM yyyy')}"></span>
+                to
+                <span th:text="${#temporals.format(endDate, 'dd MMM yyyy')}"></span>
+            </p>
+        </div>
+
+        <form th:action="@{/expenses/report}" method="get" class="mt-4 flex flex-col sm:flex-row gap-2">
+            <input type="month" name="monthYear"
+                   class="border border-gray-300 rounded-md text-sm shadow-sm focus:ring-indigo-500 focus:border-indigo-500 px-2 py-1"
+                   required>
+            <button class="bg-green-600 text-white px-3 py-1.5 rounded-md text-sm hover:bg-green-700">
+                Download Excel
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- TABLE SECTION -->
+<div class="bg-white rounded-xl shadow-xl overflow-hidden">
+    <div class="table-container">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50 sticky top-0">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Expense Name</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Amount (₹)</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Remark</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Paid From</th>
+            </tr>
+            </thead>
+
+            <tbody class="bg-white divide-y divide-gray-200">
+            <tr th:each="e : ${expenses}">
+                <td class="px-6 py-4" th:text="${#temporals.format(e.expenseDate,'dd MMM yyyy')}"></td>
+                <td class="px-6 py-4" th:text="${e.name}"></td>
+                <td class="px-6 py-4 text-right font-semibold text-red-600"
+                    th:text="${#numbers.formatDecimal(e.amount,0,'COMMA',2,'POINT')}"></td>
+                <td class="px-6 py-4" th:text="${e.remark}"></td>
+                <td class="px-6 py-4" th:text="${e.bankAccount.accountName}"></td>
+            </tr>
+
+            <tr th:if="${expenses.isEmpty()}">
+                <td colspan="5" class="px-6 py-4 text-center text-gray-500">No expenses found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</main>
+</body>
+</html>

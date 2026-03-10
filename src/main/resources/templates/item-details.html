@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${foundItem != null and foundItem.id != null} ? 'Update Item Details' : 'Item Details & Shipping'">Item Details & Shipping</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-sky-100 min-h-screen">
+<header class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+        <!-- LEFT MENU -->
+        <nav class="flex items-center space-x-8">
+
+            <a href="/upload"
+               class="text-lg font-semibold text-indigo-700 hover:text-indigo-900 border-b-2 border-indigo-700 pb-1">
+                Data Process
+            </a>
+
+            <a th:href="@{/expenses}"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                My Expenses
+            </a>
+
+            <a th:href="@{/audit}"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Office Audit
+            </a>
+
+            <a href="/items"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Items
+            </a>
+
+            <a href="/tracker"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Tracker
+            </a>
+
+            <a href="/revenue-performance"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Revenue
+            </a>
+			
+			<a href="/action-tracker"
+			   class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+				Action Tracker
+			</a>
+
+
+        </nav>
+
+        <!-- RIGHT USER INFO COMING FROM FRAGMENT -->
+        <div th:replace="~{fragments/header :: header}"></div>
+
+    </div>
+</header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        <div th:if="${success}" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-6" role="alert">
+            <p th:text="${success}"></p>
+        </div>
+        <div th:if="${error}" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mb-6" role="alert">
+            <p th:text="${error}"></p>
+        </div>
+
+        <div class="bg-white shadow-xl rounded-2xl p-8 mb-10">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">🔍 Search/Create Item</h2>
+            
+            <form th:action="@{/items/search}" method="get" class="grid grid-cols-1 md:grid-cols-5 gap-6 items-end">
+                <div class="md:col-span-2">
+                    <label for="purchaseInvoiceSearch" class="block text-sm font-medium text-gray-700">Purchase Invoice Number</label>
+                    <input type="text" id="purchaseInvoiceSearch" name="purchaseInvoice" 
+                           class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter Purchase Invoice">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="sellingInvoiceSearch" class="block text-sm font-medium text-gray-700">Selling Invoice Number</label>
+                    <input type="text" id="sellingInvoiceSearch" name="sellingInvoice"
+                           class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter Selling Invoice">
+                </div>
+                
+                <button type="submit"
+                        class="py-2 px-4 border border-transparent rounded-xl shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 font-semibold md:col-span-1">
+                    Search
+                </button>
+            </form>
+            <div class="mt-4 text-center">
+                 <a th:href="@{/items}" class="text-indigo-600 hover:text-indigo-800 font-medium">✨ Create New Item</a>
+            </div>
+        </div>
+
+        <div class="bg-white shadow-xl rounded-2xl p-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6" 
+                th:text="${foundItem != null and foundItem.id != null} ? '✏️ Update Item Details (ID: ' + ${foundItem.id} + ')' : '✨ Enter New Item Details'">
+                Enter Item Details
+            </h2>
+            
+            <form th:action="@{/items/save}" th:object="${foundItem}" method="post">
+                
+                <!-- CSRF token (Spring Security) -->
+
+                <!-- Ensure ID is sent so save() becomes update when editing -->
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="border-b border-gray-200 pb-4 mb-8">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Item Purchase Details</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        
+                        <div>
+                            <label for="orderId" class="block text-sm font-medium text-gray-700">Order ID</label>
+                            <!-- required only when creating a new item -->
+                            <input type="text" id="orderId" th:field="*{orderId}" 
+                                   th:attr="required=${foundItem == null or foundItem.id == null} ? 'required' : null"
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+                        
+                        <div>
+                            <label for="orderName" class="block text-sm font-medium text-gray-700">Order Name</label>
+                            <!-- required only when creating a new item -->
+                            <input type="text" id="orderName" th:field="*{orderName}"
+                                   th:attr="required=${foundItem == null or foundItem.id == null} ? 'required' : null"
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+
+                        <div>
+                            <label for="purchaseInvoiceNumber" class="block text-sm font-medium text-gray-700">Purchase Invoice Number</label>
+                            <input type="text" id="purchaseInvoiceNumber" th:field="*{purchaseInvoiceNumber}" 
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+
+                        <div>
+                            <label for="invoiceDate" class="block text-sm font-medium text-gray-700">Invoice Date</label>
+                            <input type="date" id="invoiceDate" th:field="*{invoiceDate}" 
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+                        
+                        <div>
+                            <label for="receiveDate" class="block text-sm font-medium text-gray-700">Receive Date</label>
+                            <input type="date" id="receiveDate" th:field="*{receiveDate}" 
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+
+                        <div>
+                            <label for="hsnCode" class="block text-sm font-medium text-gray-700">HSN Code</label>
+                            <input type="text" id="hsnCode" th:field="*{hsnCode}"
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+
+                        <div class="md:col-span-1">
+						<label for="units" class="block text-sm font-medium text-gray-700">Units (KG, Pice, 5, etc.)</label>
+						<input type="text" id="units" name="units" th:field="*{units}" 
+                               class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+					</div>
+
+                        <div>
+                            <label for="purchaseAmount" class="block text-sm font-medium text-gray-700">Purchase Amount (Before IGST)</label>
+                            <input type="number" step="0.01" id="purchaseAmount" th:field="*{purchaseAmount}"
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+
+                        <div>
+                            <label for="purchaseIgstAmount" class="block text-sm font-medium text-gray-700">IGST Amount</label>
+                            <input type="number" step="0.01" id="purchaseIgstAmount" th:field="*{purchaseIgstAmount}"
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+                        
+                        <div>
+                            <label for="totalPurchaseAmount" class="block text-sm font-medium text-gray-700 font-bold text-teal-700">Total Purchase Amount (Inc. IGST)</label>
+                            <input type="number" step="0.01" id="totalPurchaseAmount" th:field="*{totalPurchaseAmount}" readonly
+                                   class="mt-1 block w-full px-4 py-2 border border-teal-500 rounded-xl shadow-sm bg-teal-50 font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-b border-gray-200 pb-4 mb-8">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Order Shipping & Selling Details</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        
+                        <div>
+                            <label for="sellingInvoiceNumber" class="block text-sm font-medium text-gray-700">Selling Invoice Number</label>
+                            <input type="text" id="sellingInvoiceNumber" th:field="*{sellingInvoiceNumber}"
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+
+                        <div>
+                            <label for="shipmentDate" class="block text-sm font-medium text-gray-700">Shipment Date</label>
+                            <input type="date" id="shipmentDate" th:field="*{shipmentDate}"
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+                        
+                        <div>
+                            <label for="shipmentInvoiceNumber" class="block text-sm font-medium text-gray-700">Shipment Invoice Number</label>
+                            <input type="text" id="shipmentInvoiceNumber" th:field="*{shipmentInvoiceNumber}"
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+
+                        <div>
+                            <label for="sellingDate" class="block text-sm font-medium text-gray-700">Selling Date</label>
+                            <input type="date" id="sellingDate" th:field="*{sellingDate}"
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+
+                         <div>
+                            <label for="sellingAmount" class="block text-sm font-medium text-gray-700">Selling Amount (Before IGST)</label>
+                            <input type="number" step="0.01" id="sellingAmount" th:field="*{sellingAmount}"
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+
+                        <div>
+                            <label for="sellingIgstAmount" class="block text-sm font-medium text-gray-700">Selling IGST Amount</label>
+                            <input type="number" step="0.01" id="sellingIgstAmount" th:field="*{sellingIgstAmount}"
+                                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150">
+                        </div>
+
+                        <div>
+                            <label for="totalSellingAmount" class="block text-sm font-medium text-gray-700 font-bold text-teal-700">Total Selling Amount (Inc. IGST)</label>
+                            <input type="number" step="0.01" id="totalSellingAmount" th:field="*{totalSellingAmount}" readonly
+                                   class="mt-1 block w-full px-4 py-2 border border-teal-500 rounded-xl shadow-sm bg-teal-50 font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="w-full py-3 px-4 border border-transparent rounded-xl shadow-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500 font-bold">
+                    <span th:text="${foundItem != null and foundItem.id != null} ? 'Update Item Details' : 'Save New Item Details'">Save Details</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="text-center mt-10">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Item Data Management</h2>
+            <a th:href="@{/items/download}"
+               class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-xl shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-green-500 transition duration-200">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Download All Item Details (CSV)
+            </a>
+        </div>
+
+        <!-- =================== ITEM LIST TABLE (moved inside main) =================== -->
+
+        <div class="bg-white shadow-xl rounded-2xl p-6 mt-12">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">📦 Saved Items</h2>
+
+            <table class="min-w-full text-left text-sm text-gray-700">
+                <thead class="border-b font-medium bg-gray-100">
+                    <tr>
+                        <th class="px-4 py-2">ID</th>
+                        <th class="px-4 py-2">Order ID</th>
+                        <th class="px-4 py-2">Order Name</th>
+                        <th class="px-4 py-2">Purchase Invoice</th>
+                        <th class="px-4 py-2">Purchase Amount</th>
+                        <th class="px-4 py-2">Selling Invoice</th>
+                        <th class="px-4 py-2">Total Selling</th>
+                        <th class="px-4 py-2">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="it : ${items}" class="border-b hover:bg-gray-50">
+                        <td class="px-4 py-2" th:text="${it.id}">1</td>
+                        <td class="px-4 py-2" th:text="${it.orderId}">ORD1</td>
+                        <td class="px-4 py-2" th:text="${it.orderName}">Order</td>
+                        <td class="px-4 py-2" th:text="${it.purchaseInvoiceNumber}">INV-P</td>
+                        <td class="px-4 py-2" th:text="${it.totalPurchaseAmount}">0.00</td>
+                        <td class="px-4 py-2" th:text="${it.sellingInvoiceNumber}">INV-S</td>
+                        <td class="px-4 py-2" th:text="${it.totalSellingAmount}">0.00</td>
+
+                        <td class="px-4 py-2">
+                            <!-- EDIT now uses ID-based endpoint -->
+                            <a th:href="@{/items/edit(id=${it.id})}"
+                               class="text-indigo-600 hover:text-indigo-800 font-medium">
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        </main>
+
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // URL ফিক্স
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('success') || urlParams.get('error') || urlParams.get('refresh')) {
+                history.replaceState(null, '', window.location.pathname);
+            }
+
+            // --- স্বয়ংক্রিয় Purchase Total Calculation ---
+            const purchaseAmountInput = document.getElementById('purchaseAmount');
+            const purchaseIgstAmountInput = document.getElementById('purchaseIgstAmount');
+            const totalPurchaseAmountInput = document.getElementById('totalPurchaseAmount');
+
+            function calculateTotalPurchase() {
+                // Number() ব্যবহার করে ইনপুট ভ্যালু ফ্লোটে কনভার্ট করা হয়েছে
+                const amount = Number(purchaseAmountInput?.value) || 0;
+                const igst = Number(purchaseIgstAmountInput?.value) || 0;
+                let total = amount + igst;
+                // .toFixed(2) ব্যবহার করে দশমিকের পরে দুটি সংখ্যা নিশ্চিত করা হয়েছে
+                if (totalPurchaseAmountInput) totalPurchaseAmountInput.value = total.toFixed(2);
+            }
+
+            if (purchaseAmountInput && purchaseIgstAmountInput && totalPurchaseAmountInput) {
+                purchaseAmountInput.addEventListener('input', calculateTotalPurchase);
+                purchaseIgstAmountInput.addEventListener('input', calculateTotalPurchase);
+                // পেজ লোড হওয়ার পরে একবার কল করা হয়েছে যাতে লোড হওয়া ডেটাও ক্যালকুলেট হয়
+                calculateTotalPurchase();
+            }
+
+            // --- স্বয়ংক্রিয় Selling Total Calculation ---
+            const sellingAmountInput = document.getElementById('sellingAmount');
+            const sellingIgstAmountInput = document.getElementById('sellingIgstAmount');
+            const totalSellingAmountInput = document.getElementById('totalSellingAmount');
+
+            function calculateTotalSelling() {
+                const amount = Number(sellingAmountInput?.value) || 0;
+                const igst = Number(sellingIgstAmountInput?.value) || 0;
+                let total = amount + igst;
+                if (totalSellingAmountInput) totalSellingAmountInput.value = total.toFixed(2);
+            }
+
+            if (sellingAmountInput && sellingIgstAmountInput && totalSellingAmountInput) {
+                sellingAmountInput.addEventListener('input', calculateTotalSelling);
+                sellingIgstAmountInput.addEventListener('input', calculateTotalSelling);
+                calculateTotalSelling();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Revenue Dashboard</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <a th:href="@{/items?refresh}" class="text-xl font-medium text-gray-500 hover:text-gray-900 transition duration-150">Item Tracker</a> 
+
+<header class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-6">
+            <a href="/upload" class="text-xl font-bold text-indigo-600">Dashboard</a>
+            <a href="/expenses" class="text-xl font-medium text-gray-500 hover:text-gray-900 transition duration-150">My Expenses</a>
+            <a href="/audit" class="text-xl font-medium text-gray-500 hover:text-gray-900 transition duration-150">Audit Details</a>
+            <a th:href="@{/items?refresh}" class="text-xl font-medium text-gray-500 hover:text-gray-900 transition duration-150">Item Tracker</a> 
+            <a th:href="@{/revenue-performance}" class="text-xl font-medium text-gray-500 hover:text-gray-900 transition duration-150">Revenue Performance</a>
+        </div>
+        <a href="/logout" class="text-red-500 hover:text-red-700 font-medium">Logout</a>
+    </div>
+</header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-6">Sales Revenue Dashboard</h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <div class="bg-white p-6 rounded-2xl shadow-xl">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Monthly Revenue</h2>
+                <div class="h-80">
+                    <canvas id="barChartCanvas"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-xl">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">Product Performance Trend</h2>
+                <div class="h-80">
+                    <canvas id="lineChartCanvas"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Data Source (Thymeleaf Model)</h2>
+            
+            <script th:inline="javascript">
+                /*<![CDATA[*/
+                // Spring Controller থেকে পাঠানো ডেটা
+                const productLabels = /*[[${productLabels}]]*/ []; 
+                const revenueData = /*[[${revenueData}]]*/ [];
+                
+                // BAR CHART অপশনস: maintainAspectRatio: false বাদ দেওয়া হলো যা infinite loop-এর কারণ হতে পারে
+                const barChartOptions = {
+                    responsive: true,
+                    // maintainAspectRatio: true (ডিফল্ট)
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    }
+                };
+
+                // LINE CHART অপশনস
+                const lineChartOptions = {
+                    responsive: true,
+                    maintainAspectRatio: false, // যেহেতু Line Chart ঠিকমতো কাজ করছে, তাই এটি এখানে রাখা হলো
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Revenue'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        }
+                    }
+                };
+
+
+                // --- বার চার্ট তৈরি করা (BAR CHART) ---
+                new Chart(document.getElementById('barChartCanvas'), {
+                    type: 'bar',
+                    data: {
+                        labels: productLabels,
+                        datasets: [{
+                            label: 'Monthly Revenue',
+                            data: revenueData,
+                            backgroundColor: [
+                                'rgba(75, 192, 192, 0.8)',
+                                'rgba(153, 102, 255, 0.8)',
+                                'rgba(255, 159, 64, 0.8)',
+                                'rgba(54, 162, 235, 0.8)',
+                                'rgba(255, 99, 132, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgba(75, 192, 192, 1)',
+                                'rgba(153, 102, 255, 1)',
+                                'rgba(255, 159, 64, 1)',
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(255, 99, 132, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: barChartOptions // <-- বার চার্টের জন্য নতুন অপশন
+                });
+
+                // --- লাইন চার্ট তৈরি করা (LINE CHART) ---
+                new Chart(document.getElementById('lineChartCanvas'), {
+                    type: 'line',
+                    data: {
+                        labels: productLabels,
+                        datasets: [{
+                            label: 'Monthly Revenue Trend',
+                            data: revenueData,
+                            borderColor: 'rgb(54, 162, 235)',
+                            backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                            tension: 0.4,
+                            fill: false
+                        }]
+                    },
+                    options: lineChartOptions // <-- লাইন চার্টের জন্য নতুন অপশন
+                });
+
+                /*]]>*/
+            </script>
+        </div>
+    </main>
+    
+</body>
+</html>

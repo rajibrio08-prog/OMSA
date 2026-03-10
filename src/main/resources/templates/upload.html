@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAR Processing Dashboard</title> 
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+
+        #chatMessages { padding-bottom: 60px; }
+        #chatInput { padding-right: 10px; }
+    </style>
+</head>
+
+<body class="bg-sky-100 min-h-screen">
+
+<!-- ✅ Only ONE loggedUser input -->
+<input type="hidden" id="loggedUser" th:value="${empName}" />
+
+<header class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+        <!-- LEFT MENU -->
+        <nav class="flex items-center space-x-8">
+
+            <a href="/upload"
+               class="text-lg font-semibold text-indigo-700 hover:text-indigo-900 border-b-2 border-indigo-700 pb-1">
+                Data Process
+            </a>
+
+            <a th:href="@{/expenses}"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                My Expenses
+            </a>
+
+            <a th:href="@{/audit}"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Office Audit
+            </a>
+
+            <a href="/items"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Items
+            </a>
+
+            <a href="/tracker"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Tracker
+            </a>
+			
+			    <a href="/tracker/history"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+               Tracker History
+            </a>
+
+            <a href="/revenue-performance"
+               class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+                Revenue
+            </a>
+			
+			<a href="/action-tracker"
+			   class="text-lg font-medium text-gray-600 hover:text-indigo-700 hover:font-semibold">
+				Action Tracker
+			</a>
+
+
+        </nav>
+
+        <!-- RIGHT USER INFO COMING FROM FRAGMENT -->
+        <div th:replace="~{fragments/header :: header}"></div>
+
+    </div>
+</header>
+
+
+
+
+<main class="max-w-4xl mx-auto mt-10 p-4 sm:p-6 lg:p-8">
+
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">File Upload & HSN Processing</h1>
+
+    <div th:if="${successMessage}"
+         id="successMessage"
+         class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4 rounded-md"
+         role="alert">
+        <span th:text="${successMessage}"></span>
+    </div>
+
+    <div th:if="${errorMessage}"
+         id="errorMessage"
+         class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded-md"
+         role="alert">
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+
+    <div class="bg-white p-6 rounded-xl shadow-xl border border-gray-200 mb-8">
+        <h2 class="text-2xl font-semibold text-indigo-700 mb-4 border-b pb-2">Upload File (data.csv)</h2>
+
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+
+            <div class="mb-5">
+                <label for="file" class="block text-sm font-medium text-gray-700 mb-2">
+                    Select CSV File to Process:
+                </label>
+
+                <input type="file" name="file" id="file" required
+                       class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50
+                              focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0
+                              file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+
+                <p class="mt-1 text-sm text-gray-500">
+                    Only CSV files are accepted. This file will be renamed to data.csv.
+                </p>
+            </div>
+
+            <button type="submit"
+                    class="w-full py-3 px-4 border border-transparent rounded-lg shadow-md text-white
+                           bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-offset-2
+                           focus:ring-indigo-500 transition duration-150 font-bold tracking-wide">
+                UPLOAD AND RUN JAR
+            </button>
+        </form>
+    </div>
+
+
+    <div class="bg-white p-6 rounded-xl shadow-xl border border-gray-200">
+        <h2 class="text-2xl font-semibold text-green-700 mb-4 border-b pb-2">Download Result</h2>
+        <p class="text-gray-600 mb-4">
+            Click below to download the processed output file
+            (<span th:text="${outputFileName}">HSN_Aggregate_Summary.xlsx</span>).
+        </p>
+
+        <div th:if="${resultFileGenerated}">
+            <a th:href="@{/download-result(filename=${outputFileName})}"
+               class="inline-block py-3 px-6 border border-transparent rounded-lg shadow-md text-white bg-green-600
+                      hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-green-500
+                      transition duration-150 font-bold tracking-wide">
+                DOWNLOAD OUTPUT FILE
+            </a>
+        </div>
+
+        <div th:unless="${resultFileGenerated}">
+            <button disabled class="inline-block py-3 px-6 rounded-lg bg-gray-400 text-white font-bold tracking-wide cursor-not-allowed">
+                Download Not Available
+            </button>
+            <p class="mt-2 text-sm text-gray-500">
+                Please upload a file and run the JAR process first.
+            </p>
+        </div>
+    </div>
+
+</main>
+
+
+<!-- CHAT BOX UI -->
+<div id="chatBox"
+     class="fixed bottom-6 right-6 w-80 bg-white shadow-2xl rounded-xl border border-gray-300 hidden z-50">
+    <div class="bg-indigo-600 text-white px-4 py-2 rounded-t-xl flex justify-between items-center">
+        <span class="font-semibold">Communicator</span>
+        <button onclick="toggleChat()" class="text-white font-bold">X</button>
+    </div>
+
+    <div id="onlineUsers" class="p-3 border-b h-24 overflow-y-auto"></div>
+
+    <input type="hidden" id="chatReceiver">
+
+    <div id="chatMessages" class="p-3 h-64 overflow-y-auto text-sm"></div>
+
+    <div class="p-3 border-t flex gap-2">
+        <input id="chatInput" type="text" placeholder="Type a message..."
+               class="flex-1 border rounded-lg p-2 text-sm"
+               onkeypress="sendMessageOnEnter(event)">
+        <button id="sendBtn" class="bg-indigo-600 text-white px-3 py-2 rounded-lg text-sm">
+            Send
+        </button>
+    </div>
+</div>
+
+<div id="chatToggleButton"
+     onclick="toggleChat()"
+     class="fixed bottom-5 right-5 bg-purple-600 text-white p-4 rounded-full shadow-lg cursor-pointer">
+    💬
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<script th:src="@{/js/chat.js}"></script>
+<script th:src="@{/js/chat-enhancements.js}"></script>
+
+
+
+
+</body>
+</html>

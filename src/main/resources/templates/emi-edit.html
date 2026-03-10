@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit EMI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-sky-100 min-h-screen">
+<div class="max-w-4xl mx-auto p-8">
+    <div class="bg-white p-6 rounded shadow">
+        <h2 class="text-2xl font-bold mb-4">Edit EMI Loan</h2>
+
+        <form th:action="@{/emi/update}" method="post" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input type="hidden" name="id" th:value="${emi.id}">
+
+            <div>
+                <label class="block text-sm font-medium">Loan Type</label>
+                <input type="text" name="loanType" th:value="${emi.loanType}" class="mt-1 w-full p-2 border rounded-lg" required>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">Loan Name</label>
+                <input type="text" name="loanName" th:value="${emi.loanName}" class="mt-1 w-full p-2 border rounded-lg" required>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">EMI Amount (₹)</label>
+                <input type="number" step="0.01" name="emiAmount" th:value="${emi.emiAmount}" class="mt-1 w-full p-2 border rounded-lg" required>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">Current EMI Date</label>
+                <input type="date" name="currentEmiDate" th:value="${emi.currentEmiDate}" class="mt-1 w-full p-2 border rounded-lg" required>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium">EMI End Date</label>
+                <input type="date" name="emiEndDate" th:value="${emi.emiEndDate}" class="mt-1 w-full p-2 border rounded-lg">
+            </div>
+
+            <div class="md:col-span-2 flex justify-between mt-4">
+                <a href="/emi" class="px-4 py-2 border rounded">Cancel</a>
+                <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded">Update EMI</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

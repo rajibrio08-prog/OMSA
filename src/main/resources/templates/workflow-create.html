@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"/><title>Create Workflow</title></head>
+<body>
+<form th:action="@{/workflow/create}" method="post">
+    <input name="itemName" placeholder="Item Name"/>
+    <input name="clientName" placeholder="Client Name"/>
+    <input name="itemId" placeholder="Item Id"/>
+    <button type="submit">Create Workflow</button>
+</form>
+</body>
+</html>
